@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speedy CFS Attendance</title>
+<style>
+:root{--bg:#1a1a1a;--card:#202020;--ink:#f2f2f2;--mute:#8d8d8d;--line:#373737;--bad:#a32d2d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{max-width:380px;margin:auto;padding:18px 12px 0;font-size:20px;font-weight:600}
+header span{font-size:14px;font-weight:400;color:var(--mute)}
+main{max-width:380px;margin:auto;padding:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+h2{font-size:14px;margin:0 0 8px;font-weight:600}
+input,select,button{width:100%;font:inherit;padding:8px 12px;margin:4px 0;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+button{cursor:pointer}
+button.sel{background:var(--ink);color:var(--card)}
+.row{display:flex;gap:8px}
+.alarm{background:#fcebeb;color:var(--bad);border:1px solid #f09595;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-weight:600}
+.item{border-top:1px solid var(--line);padding:8px 0}
+.chip{font-size:12px;color:var(--mute)}
+a{color:inherit}
+h1{font-size:18px;margin:0 0 12px}
+.map{text-align:center;color:var(--mute);background:#252525;border:0;padding:28px}
+.report{display:flex;gap:12px;align-items:center}
+.thumb{width:48px;height:48px;object-fit:cover;display:block}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{text-align:left;padding:5px 3px;border-bottom:1px solid var(--line)}
+img{max-width:100%;border-radius:8px}
+label.check{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:12px}
+label.check input{width:auto}
+</style>
+</head>
+<body>
+<header>Speedy CFS <span>गार्ड उपस्थिति</span></header>
+<main id="app"></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Paste your Firebase web config here
+const CFG={apiKey:'PASTE',authDomain:'PASTE',projectId:'PASTE',appId:'PASTE'};
+const app=document.getElementById('app'),$=id=>document.getElementById(id),val=id=>$(id).value.trim();
+if(CFG.apiKey==='PASTE'){app.innerHTML='<section><h2>Setup needed</h2><p>Add your Firebase config in this file.</p></section>';throw new Error('no config')}
+firebase.initializeApp(CFG);
+const auth=firebase.auth(),db=firebase.firestore();
+let me=null,view='login',D={guards:[],posts:[],att:[],rep:[]},pos=null,audio=null,keep=false,subs=[],sent=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const time=t=>t?new Date(t).toLocaleString('en-IN'):'-';
+const box=(t,b)=>`<section><h2>${t}</h2>${b}</section>`;
+const field=(id,ph,type='text')=>`<input id="${id}" type="${type}" placeholder="${ph}">`;
+const btn=(l,f,c='')=>`<button class="${c}" onclick="${f}">${l}</button>`;
+const mail=id=>id.toLowerCase()+'@speedycfs.example';
+const fail=e=>alert('Not done: '+e.message);
+function go(v){view=v;render()}
+
+async function login(){
+  try{
+    await auth.setPersistence(keep?'local':'session');
+    await auth.signInWithEmailAndPassword(mail(val('id')),$('pw').value);
+  }catch(e){fail(e)}
+}
+let joining=null;
+async function register(){
+  const u={name:val('name'),id:val('id'),phone:val('phone'),role:'guard',status:'pending'},pw=$('pw').value;
+  if(!u.name||!/^[A-Za-z0-9._-]+$/.test(u.id)||!u.phone||pw.length<6)return alert('Fill all fields. ID: letters and numbers. Password: 6+ characters.');
+  try{
+    await auth.setPersistence('session');
+    joining=auth.createUserWithEmailAndPassword(mail(u.id),pw).then(c=>db.doc('users/'+c.user.uid).set(u));
+    await joining;alert('Request sent to admin.');await auth.signOut();
+  }catch(e){fail(e)}
+  joining=null;
+}
+const logout=()=>auth.signOut();
+
+const rows=s=>s.docs.map(d=>({...d.data(),key:d.id}));
+function watch(q,fn){subs.push(q.onSnapshot(s=>{fn(s);render()},fail))}
+auth.onAuthStateChanged(async user=>{
+  subs.forEach(u=>u());subs=[];me=null;D={guards:[],posts:[],att:[],rep:[]};
+  if(!user)return go('login');
+  if(joining)return;
+  const ref=db.doc('users/'+user.uid),first=(await ref.get()).data();
+  if(!first||first.status!=='ok'){alert(first?'Admin approval is pending or rejected.':'Account not found.');return auth.signOut()}
+  me={uid:user.uid,...first};view=me.role;
+  watch(db.collection('posts'),s=>D.posts=rows(s));
+  if(me.role==='admin'){
+    watch(db.collection('users').where('role','==','guard'),s=>D.guards=rows(s));
+    watch(db.collection('att').orderBy('t','desc').limit(50),s=>D.att=rows(s));
+    watch(db.collection('rep').orderBy('t','desc').limit(10),s=>D.rep=rows(s));
+  }else{
+    watch(ref,s=>Object.assign(me,s.data()));
+    watch(db.collection('att').where('gid','==',me.uid),s=>D.att=rows(s).sort((a,b)=>b.t-a.t));
+  }
+});
+
+if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{
+  pos={lat:p.coords.latitude,lng:p.coords.longitude};
+  if(me&&me.role==='guard'&&Date.now()-sent>60000){sent=Date.now();db.doc('users/'+me.uid).update({pos:{...pos,t:sent}}).catch(()=>{})}
+},()=>{},{enableHighAccuracy:true});
+function dist(a,b){const r=x=>x*Math.PI/180,h=Math.sin(r(b.lat-a.lat)/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(r(b.lng-a.lng)/2)**2;return 12742000*Math.asin(Math.sqrt(h))}
+const postOf=g=>D.posts.find(p=>p.key===g.post);
+const inside=(g,w)=>{const p=postOf(g);return !!(w&&p)&&dist(w,p)<=p.r};
+const shift=()=>D.att.find(a=>a.inS!=='no'&&a.outS!=='ok');
+const due=()=>{const a=me&&me.role==='guard'&&shift();return !!a&&a.inS==='ok'&&Date.now()>=me.next};
+
+function photo(input,kind){
+  const f=input.files[0];if(!f)return;
+  const w=pos,note=kind==='rep'?val('note'):'';
+  const stop=m=>{input.value='';alert(m)};
+  if(!w)return stop('Turn on location and try again.');
+  if(kind==='in'&&!inside(me,w))return stop('You are outside your post. Check-in blocked.');
+  if(kind==='rep'&&!note)return stop('Pehle report text likhiye, phir photo lijiye.');
+  const img=new Image();
+  img.onload=async()=>{
+    const c=document.createElement('canvas');c.width=360;c.height=Math.round(360*img.height/img.width);
+    const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+    x.fillStyle='rgba(0,0,0,.65)';x.fillRect(0,c.height-40,c.width,40);
+    x.fillStyle='#fff';x.font='12px sans-serif';
+    const t=Date.now();x.fillText(time(t),8,c.height-24);x.fillText(`${w.lat.toFixed(5)}, ${w.lng.toFixed(5)}`,8,c.height-8);
+    const shot={t,lat:w.lat,lng:w.lng,img:c.toDataURL('image/jpeg',.6)};
+    URL.revokeObjectURL(img.src);
+    try{
+      if(kind==='in')await db.collection('att').add({gid:me.uid,t,in:shot,inS:'wait'});
+      if(kind==='out')await db.doc('att/'+shift().key).update({out:shot,outS:'wait'});
+      if(kind==='rep'){await db.collection('rep').add({gid:me.uid,note,...shot});await db.doc('users/'+me.uid).update({next:t+3600000});$('note').value='';alert('Report sent.')}
+    }catch(e){fail(e)}
+  };
+  img.src=URL.createObjectURL(f);
+}
+
+function decideGuard(uid,ok){
+  const post=ok?val('p'+uid):'';
+  if(ok&&!post)return alert('Add a post first.');
+  db.doc('users/'+uid).update({status:ok?'ok':'no',post}).catch(fail);
+}
+function decide(key,ok){
+  const a=D.att.find(a=>a.key===key),out=a.outS==='wait';
+  db.doc('att/'+key).update({[out?'outS':'inS']:ok?'ok':'no'}).catch(fail);
+  if(ok&&!out)db.doc('users/'+a.gid).update({next:Date.now()+3600000}).catch(fail);
+}
+function addPost(){
+  const p={name:val('pname'),lat:parseFloat(val('lat')),lng:parseFloat(val('lng')),r:Number(val('rad'))};
+  if(!p.name||isNaN(p.lat)||isNaN(p.lng)||!(p.r>0))return alert('Enter name, latitude, longitude and radius.');
+  db.collection('posts').add(p).catch(fail);['pname','lat','lng','rad'].forEach(i=>$(i).value='');
+}
+function useHere(){if(!pos)return alert('Location not available.');$('lat').value=pos.lat;$('lng').value=pos.lng}
+
+function adminView(){
+  const name=id=>esc((D.guards.find(g=>g.key===id)||{}).name||id);
+  const opts=D.posts.map(p=>`<option value="${p.key}">${esc(p.name)}</option>`).join('');
+  const reqs=D.guards.filter(g=>g.status==='pending').map(g=>`<div class="item">${esc(g.name)} (${esc(g.id)}), <a href="tel:${esc(g.phone)}">${esc(g.phone)}</a><select id="p${g.key}">${opts}</select><div class="row">${btn('Approve',`decideGuard('${g.key}',true)`)}${btn('Reject',`decideGuard('${g.key}',false)`,'alt')}</div></div>`).join('');
+  const pend=D.att.filter(a=>a.inS==='wait'||a.outS==='wait').map(a=>{const out=a.outS==='wait',s=out?a.out:a.in;return `<div class="item">${name(a.gid)}: check-${out?'out':'in'}, ${time(s.t)}<img src="${esc(s.img)}" alt="Stamped photo"><div class="row">${btn('Approve',`decide('${a.key}',true)`)}${btn('Reject',`decide('${a.key}',false)`,'alt')}</div></div>`}).join('');
+  const live=D.guards.map(g=>{
+    const a=D.att.find(a=>a.gid===g.key&&a.inS==='ok'&&a.outS!=='ok');if(!a)return'';
+    const p=g.pos;
+    return `<div class="item">${esc(g.name)} <a href="tel:${esc(g.phone)}">Call</a><br>${p?`<a href="https://maps.google.com/?q=${Number(p.lat)},${Number(p.lng)}">last location</a>, ${time(p.t)}`:'no location yet'}${p&&!inside(g,p)?'<div class="alarm">Outside post</div>':''}${Date.now()>=g.next?'<div class="alarm">Hourly report missed</div>':''}</div>`}).join('');
+  const reps=D.rep.map(r=>`<div class="item report"><img class="thumb" src="${esc(r.img)}" alt="Report photo"><div>${name(r.gid)}<br><span class="chip">${time(r.t)}</span><br>${esc(r.note)}</div></div>`).join('');
+  const hist=D.att.map(a=>`<div class="item">${name(a.gid)}<br>In: ${time(a.in.t)} (${esc(a.inS)})<br>Out: ${time(a.out&&a.out.t)} (${esc(a.outS||'-')})</div>`).join('');
+  const posts=D.posts.map(p=>`<div class="item">${esc(p.name)}, radius ${Number(p.r)} m${btn('Delete',`db.doc('posts/${p.key}').delete()`,'alt')}</div>`).join('');
+  return box('Pending approvals',pend+reqs||'None')+box('Hourly reports',reps||'No reports yet')+box('Guards on duty',live||'No one on duty')+box('Attendance',hist||'No records')+box('Posts',field('pname','Post name')+field('lat','Latitude')+field('lng','Longitude')+field('rad','Radius in metres','number')+btn('Use my current location','useHere()','alt')+btn('Add post','addPost()')+posts);
+}
+function guardView(){
+  const a=shift(),p=postOf(me),d=due();
+  const cam=(l,k)=>`<label><b>${l}</b><input type="file" accept="image/*" capture="environment" onchange="photo(this,'${k}')"></label>`;
+  let body;
+  if(!a)body=cam('Take photo to check in','in');
+  else if(a.inS==='wait')body='<p>Check-in waiting for admin approval.</p>';
+  else if(a.outS==='wait')body='<p>Check-out waiting for approval.</p>';
+  else body=field('note','Report text / रिपोर्ट लिखें')+cam('Take hourly report photo','rep')+(d?'':cam('Take photo to check out','out'))+`<p>Next reminder: ${time(me.next)}</p>`;
+  return (d?'<div class="alarm">Photo report bhejo</div>':'')+box(esc(me.name),`<p>Post: ${esc(p?p.name:'-')}</p>`+body);
+}
+function render(){
+  const old=[...app.querySelectorAll('input[id]:not([type=file]),select[id]')].map(e=>[e.id,e.value]);
+  let h;
+  if(!me&&view==='reg')h=box('Guard registration',field('name','Name')+field('id','ID number')+field('phone','Phone number','tel')+field('pw','Password (6+ characters)','password')+btn('Send request','register()')+btn('Back',"go('login')",'alt'));
+  else if(!me)h=box('Login / लॉगिन',field('id','ID number')+field('pw','Password','password')+`<label class="check"><input type="checkbox" ${keep?'checked':''} onchange="keep=this.checked">Remember me / मुझे याद रखें</label>`+btn('Login / लॉगिन करें','login()')+btn('Register as guard',"go('reg')",'alt'));
+  else h=(me.role==='admin'?adminView():guardView())+btn('Log out','logout()','alt');
+  app.innerHTML=h;
+  old.forEach(([i,v])=>{if($(i)&&v)$(i).value=v});
+}
+addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}});
+let rang=false;
+setInterval(()=>{
+  const d=due();
+  if(d&&audio){const o=audio.createOscillator();o.connect(audio.destination);o.start();o.stop(audio.currentTime+.3);if(navigator.vibrate)navigator.vibrate(400)}
+  if(d!==rang){rang=d;render()}
+},1000);
+render();
+</script>
+</body>
+</html>
