@@ -90,7 +90,7 @@ auth.onAuthStateChanged(async user=>{
     watch(db.collection('att').orderBy('t','desc').limit(50),s=>D.att=rows(s));
     watch(db.collection('rep').orderBy('t','desc').limit(30),s=>D.rep=rows(s));
   }else{
-    watch(ref,s=>Object.assign(me,s.data()));
+    watch(ref,s=>{const u=s.data();if(!u||u.status!=='ok')return auth.signOut();Object.assign(me,u)});
     watch(db.collection('att').where('gid','==',me.uid),s=>D.att=rows(s).sort((a,b)=>b.t-a.t));
   }
 });
@@ -153,6 +153,14 @@ function openGuard(id){
   if(id)['att','rep'].forEach(c=>gs.push(db.collection(c).where('gid','==',id).onSnapshot(s=>{G[c]=rows(s).sort((a,b)=>b.t-a.t);render()},fail)));
   render();scrollTo(0,0);
 }
+function setGuard(status){
+  if(status==='no'&&!confirm('Deregister this guard? They will not be able to log in.'))return;
+  db.doc('users/'+sel).update({status}).catch(fail);
+}
+function removeGuard(){
+  if(!confirm('Delete this guard? This cannot be undone.'))return;
+  db.doc('users/'+sel).delete().then(()=>openGuard(null)).catch(fail);
+}
 function openPage(v){page=v;render();scrollTo(0,0)}
 function guardPage(){
   const g=D.guards.find(x=>x.key===sel)||{},p=postOf(g),l=g.pos;
@@ -161,11 +169,11 @@ function guardPage(){
   const hrs=ok.reduce((n,a)=>n+(a.outS==='ok'?(a.out.t-a.in.t)/3600000:0),0);
   const att=G.att.map(a=>`<div class="item">In: ${time(a.in.t)} (${esc(a.inS)})<br>Out: ${time(a.out&&a.out.t)} (${esc(a.outS||'-')})</div>`).join('');
   const reps=G.rep.slice(0,30).map(r=>`<div class="item report"><img class="thumb" src="${esc(r.img)}" alt="Report photo"><div><span class="chip">${time(r.t)}</span><br>${esc(r.note)}</div></div>`).join('');
-  return btn('← Back','openGuard(null)','alt')+box(esc(g.name||''),`<p>ID: ${esc(g.id||'-')}<br>Post: ${esc(p?p.name:'-')}<br><a href="tel:${esc(g.phone||'')}">Call ${esc(g.phone||'')}</a><br>${l?`<a href="https://maps.google.com/?q=${Number(l.lat)},${Number(l.lng)}">Last location</a>, ${time(l.t)}`:'No location yet'}</p><p>Days present: ${days}<br>Completed duty hours: ${hrs.toFixed(1)}</p>`)+box('Attendance',att||'No records')+box('Reports',reps||'No reports yet');
+  return btn('← Back','openGuard(null)','alt')+box(esc(g.name||''),`<p>ID: ${esc(g.id||'-')}<br>Post: ${esc(p?p.name:'-')}<br><a href="tel:${esc(g.phone||'')}">Call ${esc(g.phone||'')}</a><br>${l?`<a href="https://maps.google.com/?q=${Number(l.lat)},${Number(l.lng)}">Last location</a>, ${time(l.t)}`:'No location yet'}</p><p>Days present: ${days}<br>Completed duty hours: ${hrs.toFixed(1)}</p>`)+box('Manage guard',(g.status==='ok'?btn('Deregister',`setGuard('no')`,'alt'):btn('Activate again',`setGuard('ok')`))+btn('Delete guard','removeGuard()','alt'))+box('Attendance',att||'No records')+box('Reports',reps||'No reports yet');
 }
 function adminView(){
   if(sel)return guardPage();
-  const list=D.guards.filter(g=>g.status==='ok').map(g=>btn(`${esc(g.name)} (${esc(g.id)})`,`openGuard('${g.key}')`,'alt')).join('');
+  const list=D.guards.filter(g=>g.status!=='pending').map(g=>btn(`${esc(g.name)} (${esc(g.id)})${g.status==='ok'?'':' - deregistered'}`,`openGuard('${g.key}')`,'alt')).join('');
   const name=id=>esc((D.guards.find(g=>g.key===id)||{}).name||id);
   const opts=D.posts.map(p=>`<option value="${p.key}">${esc(p.name)}</option>`).join('');
   const reqs=D.guards.filter(g=>g.status==='pending').map(g=>`<div class="item">${esc(g.name)} (${esc(g.id)}), <a href="tel:${esc(g.phone)}">${esc(g.phone)}</a><select id="p${g.key}">${opts}</select><div class="row">${btn('Approve',`decideGuard('${g.key}',true)`)}${btn('Reject',`decideGuard('${g.key}',false)`,'alt')}</div></div>`).join('');
@@ -181,10 +189,11 @@ function adminView(){
   if(page==='reps')return back+box('Hourly reports',reps||'No reports yet');
   if(page==='appr')return back+box('Pending approvals',pend+reqs||'None');
   if(page==='posts')return back+box('Posts',field('pname','Post name')+field('lat','Latitude')+field('lng','Longitude')+field('rad','Radius in metres','number')+btn('Use my current location','useHere()','alt')+btn('Add post','addPost()')+posts);
+  if(page==='guards')return back+box('Guards',list||'No guards');
   if(page==='duty')return back+box('Guards on duty',live||'No one on duty');
   const na=D.att.filter(a=>a.inS==='wait'||a.outS==='wait').length+D.guards.filter(g=>g.status==='pending').length;
   const nd=D.att.filter(a=>a.inS==='ok'&&a.outS!=='ok').length;
-  return btn(`✅ Approvals (${na})`,"openPage('appr')")+btn(`🛡️ Guards on duty (${nd})`,"openPage('duty')")+btn('📋 Reports',"openPage('reps')")+btn(`📍 Posts (${D.posts.length})`,"openPage('posts')")+box('Guards',list||'No approved guards')+box('Attendance',hist||'No records');
+  return btn(`✅ Approvals (${na})`,"openPage('appr')")+btn(`🛡️ Guards on duty (${nd})`,"openPage('duty')")+btn('📋 Reports',"openPage('reps')")+btn(`👮 Guards (${D.guards.filter(g=>g.status==='ok').length})`,"openPage('guards')")+btn(`📍 Posts (${D.posts.length})`,"openPage('posts')")+box('Attendance',hist||'No records');
 }
 function guardView(){
   const a=shift(),p=postOf(me),d=due();
@@ -201,7 +210,7 @@ function render(){
   let h;
   if(!me&&view==='reg')h=box('Guard registration',field('name','Name')+field('id','ID number')+field('phone','Phone number','tel')+field('pw','Password (6+ characters)','password')+btn('Send request','register()')+btn('Back',"go('login')",'alt'));
   else if(!me)h=box('Login / लॉगिन',field('id','ID number')+field('pw','Password','password')+`<label class="check"><input type="checkbox" ${keep?'checked':''} onchange="keep=this.checked">Remember me / मुझे याद रखें</label>`+btn('Login / लॉगिन करें','login()')+btn('Register as guard',"go('reg')",'alt'));
-  else h=(me.role==='admin'?adminView():guardView())+btn('Log out','logout()','alt');
+  else h=(me.role==='admin'?adminView():guardView())+(me.role==='admin'&&(page||sel)?'':btn('Log out','logout()','alt'));
   app.innerHTML=h;
   old.forEach(([i,v])=>{if($(i)&&v)$(i).value=v});
 }
