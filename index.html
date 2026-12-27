@@ -31,16 +31,16 @@ img{max-width:100%;border-radius:8px}
 label.check{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:12px}
 label.check input{width:auto}
 </style>
-<meta name="theme-color" content="#4a22c9">
+<meta name="theme-color" content="#06245c">
 <style>
 :root{--bg:#fbfaff;--card:#fff;--ink:#111;--mute:#666;--line:#e6e3f2;color-scheme:light}
-header{max-width:420px;padding:28px 20px 46px;background:linear-gradient(120deg,#5b21c9,#0a58ca);color:#fff;border-radius:0 0 28px 28px;font-size:24px}
-header span{color:#e4e0ff;display:block}
+header{max-width:420px;padding:28px 20px 46px;background:linear-gradient(120deg,#06245c,#0b4fd6);color:#fff;border-radius:0 0 28px 28px;font-size:24px}
+header span{color:#cfe0ff;display:block}
 main{max-width:420px;margin-top:-26px;padding-bottom:90px}
 section{border:0;border-radius:16px;box-shadow:0 3px 14px #3b2a8014}
 input,select,button{background:#fff;border-radius:12px;padding:11px 14px}
-button{background:#4f1dd8;color:#fff;border:0}
-button.alt{background:#eee9ff;color:#3b14a8}
+button{background:#0b4fd6;color:#fff;border:0}
+button.alt{background:#e8f0ff;color:#06368f}
 #q{box-shadow:0 4px 16px #0002;border:0;border-radius:18px;padding:15px 18px}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:8px 0 16px}
 .tile{margin:0;text-align:left;padding:12px 10px;color:#111;box-shadow:0 3px 10px #0001;border-radius:16px}
@@ -48,12 +48,22 @@ button.alt{background:#eee9ff;color:#3b14a8}
 .tile b,.tile small{display:block}.tile small{color:#555;font-size:11px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;box-shadow:0 -2px 10px #0001;padding:4px}
 nav button{background:none;color:#666;font-size:11px;margin:0;padding:6px 0}
-nav button.sel{color:#4f1dd8;font-weight:700;background:none}
+nav button.sel{color:#0b4fd6;font-weight:700;background:none}
+</style>
+<style>
+#splash{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:linear-gradient(#06245c,#0b4fd6);color:#fff;font-size:20px;animation:off .4s 1.6s forwards}
+#splash i{font-style:normal;font-size:72px}
+@keyframes off{to{opacity:0;visibility:hidden}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}
+.stats div{border-radius:14px;padding:12px;background:#e8f0ff}.stats b{display:block;font-size:24px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:110px;overflow-x:auto}
+.bars div{flex:1;min-width:22px;text-align:center;font-size:10px}.bars i{display:block;background:#0b4fd6;border-radius:4px 4px 0 0}
 </style>
 <link rel="manifest" href="manifest.json">
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 </head>
 <body>
+<div id="splash"><div><i>🛡️</i><br><b>Security Guard &amp; Facility Management</b><br><small>Secure your premises, manage your team</small></div></div>
 <header>Speedy CFS <span>गार्ड उपस्थिति</span></header>
 <main id="app"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -106,8 +116,8 @@ auth.onAuthStateChanged(async user=>{
   watch(db.collection('posts'),s=>D.posts=rows(s));
   if(me.role==='admin'){
     watch(db.collection('users').where('role','==','guard'),s=>D.guards=rows(s));
-    watch(db.collection('att').orderBy('t','desc').limit(50),s=>D.att=rows(s));
-    watch(db.collection('rep').orderBy('t','desc').limit(30),s=>D.rep=rows(s));
+    watch(db.collection('att').orderBy('t','desc').limit(200),s=>D.att=rows(s));
+    watch(db.collection('rep').orderBy('t','desc').limit(100),s=>D.rep=rows(s));
   }else{
     watch(ref,s=>{const u=s.data();if(!u||u.status!=='ok')return auth.signOut();Object.assign(me,u)});
     watch(db.collection('att').where('gid','==',me.uid),s=>D.att=rows(s).sort((a,b)=>b.t-a.t));
@@ -180,7 +190,15 @@ function removeGuard(){
   if(!confirm('Delete this guard? This cannot be undone.'))return;
   db.doc('users/'+sel).delete().then(()=>openGuard(null)).catch(fail);
 }
-let q='';
+let q='',tab='wait';
+const today=t=>new Date(t).toDateString()===new Date().toDateString();
+function setTab(v){tab=v;render()}
+function exportCSV(){
+  const c=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const lines=[['Name','ID','Check in','In status','Check out','Out status']].concat(D.att.map(a=>{const g=D.guards.find(x=>x.key===a.gid)||{};return [g.name||a.gid,g.id||'',time(a.in.t),a.inS,time(a.out&&a.out.t),a.outS||'-']}));
+  const u=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.map(c).join(',')).join('\n')],{type:'text/csv'}));
+  const l=document.createElement('a');l.href=u;l.download='attendance.csv';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
 function find(v){q=v.trim().toLowerCase();page='guards';render();scrollTo(0,0)}
 function openPage(v){gs.forEach(u=>u());gs=[];sel=null;q='';page=v;render();scrollTo(0,0)}
 function guardPage(){
@@ -207,16 +225,23 @@ function adminView(){
   const hist=D.att.map(a=>`<div class="item">${name(a.gid)}<br>In: ${time(a.in.t)} (${esc(a.inS)})<br>Out: ${time(a.out&&a.out.t)} (${esc(a.outS||'-')})</div>`).join('');
   const posts=D.posts.map(p=>`<div class="item">${esc(p.name)}, radius ${Number(p.r)} m${btn('Delete',`db.doc('posts/${p.key}').delete()`,'alt')}</div>`).join('');
   const back=btn('← Back',"openPage('')",'alt');
-  if(page==='reps')return back+box('Hourly reports',reps||'No reports yet');
-  if(page==='appr')return back+box('Pending approvals',pend+reqs||'None');
+  if(page==='reps'){
+    const n=Array(24).fill(0);D.rep.filter(r=>today(r.t)).forEach(r=>n[new Date(r.t).getHours()]++);
+    const max=Math.max(1,...n),bars=n.map((v,h)=>v?`<div>${v}<i style="height:${Math.round(v/max*80)}px"></i>${h}:00</div>`:'').join('');
+    return back+box('Reports today by hour',bars?`<div class="bars">${bars}</div>`:'No reports today')+box('Hourly reports',reps||'No reports yet');
+  }
+  if(page==='appr'){
+    const done=D.att.filter(a=>a.inS==='ok').map(a=>`<div class="item">${name(a.gid)}<br>In: ${time(a.in.t)}<br>Out: ${time(a.out&&a.out.t)}</div>`).join('');
+    return back+`<div class="row">${btn('Pending',"setTab('wait')",tab==='wait'?'':'alt')}${btn('Approved',"setTab('ok')",tab==='ok'?'':'alt')}</div>`+(tab==='wait'?box('Pending approvals',pend+reqs||'None'):box('Approved attendance',done||'None'));
+  }
   if(page==='posts')return back+box('Posts',field('pname','Post name')+field('lat','Latitude')+field('lng','Longitude')+field('rad','Radius in metres','number')+btn('Use my current location','useHere()','alt')+btn('Add post','addPost()')+posts);
   if(page==='guards')return back+box('Guards',list||'No guards');
-  if(page==='hist')return back+box('Attendance',hist||'No records');
+  if(page==='hist')return back+btn('⬇️ Export report (CSV)','exportCSV()')+box('Attendance',hist||'No records');
   if(page==='duty')return back+box('Guards on duty',live||'No one on duty');
   const na=D.att.filter(a=>a.inS==='wait'||a.outS==='wait').length+D.guards.filter(g=>g.status==='pending').length;
   const nd=D.att.filter(a=>a.inS==='ok'&&a.outS!=='ok').length;
   const tile=(p,icon,t,sub,c,bg)=>`<button class="tile" style="background:${bg}" onclick="openPage('${p}')"><i style="background:${c}">${icon}</i><b>${t}</b><small>${sub}</small></button>`;
-  return `<input id="q" type="search" placeholder="🔍 Search guard name or ID" onchange="find(this.value)"><h2>Quick Access</h2><div class="grid">`+
+  return `<input id="q" type="search" placeholder="🔍 Search guard name or ID" onchange="find(this.value)"><div class="stats"><div>🛡️ Total guards<b>${D.guards.filter(g=>g.status==='ok').length}</b></div><div style="background:#e6f8ee">✅ Present today<b>${new Set(D.att.filter(a=>a.inS==='ok'&&today(a.in.t)).map(a=>a.gid)).size}</b></div><div style="background:#fff1e3">🕘 On duty now<b>${nd}</b></div><div style="background:#f1edff">📝 Pending approval<b>${na}</b></div></div><h2>Quick Access</h2><div class="grid">`+
     tile('appr','✅','Approvals',na+' pending','#08a66a','#e9faf2')+tile('duty','🛡️','On duty',nd+' guards','#f5437a','#fdedf4')+tile('reps','📋','Reports','Photo and text','#5b21d9','#f1edff')+
     tile('guards','👮','Guards',D.guards.filter(g=>g.status==='ok').length+' active','#0875f5','#eaf2ff')+tile('posts','📍','Posts',D.posts.length+' posts','#e8890c','#fff4e6')+tile('hist','🗓️','Attendance','History','#5b21d9','#f1edff')+'</div>';
 }
