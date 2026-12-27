@@ -1,105 +1,103 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Speedy CFS</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b2c5f">
+<title>Attendance</title>
 <style>
-:root{--n:#0a2a66;--b:#0b57d0;--g:#149447;--r:#d93030;--bg:#f4f7fd}
-*{box-sizing:border-box;margin:0;font-family:Roboto,system-ui,sans-serif}
-body{background:#dfe7f5;color:#10213f}
-#app{max-width:430px;margin:auto;min-height:100vh;background:var(--bg)}
-header{background:var(--n);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
-header button{background:none;border:0;color:#fff;font-size:20px;min-width:32px}
-main{padding:14px}
-.hero{min-height:100vh;background:linear-gradient(#0b3d91,#061a44);color:#fff;text-align:center;padding:28vh 20px}
-svg{width:96px}
-h1{font-weight:900;font-size:34px;margin:14px 0 6px}h2{text-align:center;margin:14px}h3{font-size:15px;margin:16px 0 8px}
-input,select{width:100%;padding:13px;margin:6px 0;border:1px solid #c9d5ec;border-radius:8px;background:#fff;font-size:15px}
-.btn{width:100%;padding:13px;margin:6px 0;border:0;border-radius:8px;background:var(--b);color:#fff;font-weight:700;font-size:15px}
-.g{background:var(--g)}.r{background:var(--r)}
-.link{background:none;border:0;color:var(--b);width:100%;padding:10px;text-decoration:underline}
-.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1;padding:10px;border:1px solid #c9d5ec;border-radius:8px;background:#fff}
-.tabs .on{background:var(--b);color:#fff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{padding:14px;border-radius:12px}.stat b{display:block;font-size:28px}
-.card{background:#fff;border-radius:12px;padding:12px;margin:8px 0;box-shadow:0 2px 8px #0a2a6618}
-.row{display:flex;gap:10px;align-items:center}.row .btn{padding:9px}
-img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#dde6f7}
-img.big{width:100%;height:240px}
-small{color:#5a6a88;display:block}
-.map{height:200px;border-radius:12px;position:relative;background:repeating-linear-gradient(25deg,#e8edf3 0 28px,#fff 28px 34px)}
-.map i{position:absolute;inset:25px 0;margin:auto;width:150px;height:150px;border-radius:50%;background:#0b57d030;border:2px solid var(--b)}
-.map i:after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;border-radius:50%;background:var(--b);border:3px solid #fff}
-.bars{display:flex;align-items:flex-end;gap:12px;height:140px}.bars div{flex:1;background:var(--b);border-radius:5px 5px 0 0;text-align:center;font-size:11px;position:relative;min-height:2px}
-.bars span{position:absolute;bottom:-18px;left:0;right:0}
-.menu button{display:block;width:100%;text-align:left;padding:14px;border:0;background:none;font-size:15px}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#10213f;color:#fff;padding:11px 16px;border-radius:8px;display:none;width:90%;max-width:390px;text-align:center}
-</style></head><body><div id="app"></div><div id="toast" role="status"></div>
+:root{--navy:#0b2c5f;--blue:#1765d1;--sky:#eaf2ff;--ink:#17243a;--muted:#6c7b91;--line:#e4eaf2;--bg:#f4f7fb;--green:#159b68;--red:#d94848;--amber:#d78a18}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.app{min-height:100vh}.topbar{height:68px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 1200px)/2));box-shadow:0 4px 18px #102b501c}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.2px}.brandmark{width:38px;height:38px;border-radius:12px;background:#ffffff1c;display:grid;place-items:center;font-size:22px}.topright{display:flex;align-items:center;gap:12px;font-size:13px;color:#dbe8ff}.wrap{max-width:1200px;margin:28px auto;padding:0 18px}.hero{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;gap:15px}.eyebrow{color:var(--blue);font-weight:800;text-transform:uppercase;letter-spacing:1.3px;font-size:11px}.hero h1{font-size:28px;margin:4px 0}.sub{color:var(--muted);margin:0}.pill{background:#e7f6ef;color:#08764c;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #17345a08}.stat{display:flex;justify-content:space-between;align-items:center}.stat .num{font-size:30px;font-weight:800;margin-top:8px}.stat .label{color:var(--muted);font-size:13px}.stat .ico{width:40px;height:40px;border-radius:12px;background:var(--sky);display:grid;place-items:center;font-size:19px}.layout{display:grid;grid-template-columns:1.35fr .85fr;gap:15px;margin-top:15px}.card h2{font-size:17px;margin:0 0 14px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sectionhead h2{margin:0}.muted{color:var(--muted)}.small{font-size:12px}.btn{padding:10px 15px;border-radius:10px;background:var(--blue);color:white;font-weight:700}.btn:hover{filter:brightness(.95)}.btn.secondary{background:#edf3fc;color:var(--navy)}.btn.success{background:var(--green)}.btn.danger{background:var(--red)}.btn.ghost{background:transparent;color:var(--blue);padding:7px}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:12px;font-weight:700;color:#52647c}.field input,.field select,.field textarea{width:100%;border:1px solid #dbe3ef;border-radius:10px;padding:11px 12px;background:white;color:var(--ink);outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1765d118}.field textarea{min-height:90px;resize:vertical}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px}.tab{padding:9px 13px;border-radius:9px;background:#eaf0f8;color:#53647a;font-weight:700;font-size:13px}.tab.active{background:var(--navy);color:white}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:550px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:700;background:#fbfcfe}td{vertical-align:middle}.status{display:inline-block;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:800;background:#fff4df;color:#9b650d}.status.approved,.status.present{background:#e5f7ef;color:#08764c}.status.rejected,.status.absent{background:#ffeded;color:#b72e2e}.status.pending{background:#fff4df;color:#9b650d}.empty{text-align:center;padding:28px;color:var(--muted)}.login{max-width:430px;margin:7vh auto;background:white;border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 20px 60px #102b5015}.login .brand{color:var(--navy);margin-bottom:22px}.login h1{margin:0 0 5px;font-size:25px}.login p{margin:0;color:var(--muted)}.rolepick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0}.rolepick button{padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font-weight:700}.rolepick button.active{border-color:var(--blue);background:var(--sky);color:var(--blue)}.notice{padding:11px 13px;border-radius:10px;background:#eef5ff;color:#31577f;font-size:12px;margin:13px 0}.photo{width:100%;max-height:210px;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin-top:8px}.mapbox{background:linear-gradient(135deg,#e5f0fa,#dcece8);height:180px;border-radius:12px;position:relative;overflow:hidden;display:grid;place-items:center;color:#42627d}.mapbox:before,.mapbox:after{content:"";position:absolute;width:140%;height:1px;background:#b5cbd0;transform:rotate(-24deg)}.mapbox:after{transform:rotate(32deg)}.pin{font-size:30px;z-index:1}.mapnote{position:absolute;bottom:10px;left:12px;background:#ffffffd9;padding:5px 8px;border-radius:7px;font-size:11px;z-index:2}.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.right{text-align:right}.hidden{display:none!important}.foot{text-align:center;color:#8794a6;font-size:11px;padding:25px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#152b49;color:white;padding:11px 16px;border-radius:10px;box-shadow:0 8px 25px #0003;z-index:10;font-size:13px}.guardhero{background:linear-gradient(120deg,#0b2c5f,#1765d1);color:white;border-radius:16px;padding:20px;margin-bottom:15px}.guardhero h2{font-size:21px;margin:0 0 4px}.guardhero p{margin:0;color:#d6e5ff;font-size:13px}.checkrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.checkrow:last-child{border:0}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.topbar{padding:0 16px}.wrap{margin:18px auto}}
+@media(max-width:440px){.grid{gap:9px}.card{padding:14px}.stat .num{font-size:25px}.wrap{padding:0 12px}.login{margin:4vh 12px;padding:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar"><div class="brand"><div class="brandmark">🛡️</div><span>Attendance</span></div><div class="topright"><span id="clock"></span><span id="userLabel">Secure operations</span><button id="logoutBtn" class="btn secondary hidden" onclick="logout()">Logout</button></div></header>
+<main id="loginView" class="login">
+  <div class="brand"><div class="brandmark" style="background:var(--navy);color:white">🛡️</div> ATTENDANCE</div>
+  <h1>Welcome back</h1><p>Sign in to your security operations workspace.</p>
+  <div class="rolepick"><button id="adminRole" class="active" onclick="chooseRole('admin')">Admin login</button><button id="guardRole" onclick="chooseRole('guard')">Guard login</button></div>
+  <div class="field"><label id="identityLabel">ADMIN ID</label><input id="identity" placeholder="Admin ID" autocomplete="username"></div>
+  <div class="field"><label>PASSWORD</label><input id="password" type="password" placeholder="Enter password" autocomplete="current-password"></div>
+  <button class="btn" style="width:100%;padding:12px" onclick="login()">Sign in securely →</button>
+  <div class="notice"><b>Demo access</b><br>Guard: <b>G-1001</b> / <b>guard123</b></div>
+  <p class="small">Demo version: data is saved in this browser only. For production, connect a secure backend.</p>
+</main>
+
+<main id="adminView" class="wrap hidden">
+  <div class="hero"><div><div class="eyebrow">Operations overview</div><h1>Admin dashboard</h1><p class="sub">Monitor attendance, site activity and guard reporting.</p></div><span class="pill">● System online</span></div>
+  <div class="grid">
+    <div class="card stat"><div><div class="label">Total guards</div><div class="num" id="totalGuards">1</div></div><div class="ico">👮</div></div>
+    <div class="card stat"><div><div class="label">Present today</div><div class="num" id="presentCount">0</div></div><div class="ico">✓</div></div>
+    <div class="card stat"><div><div class="label">Pending approvals</div><div class="num" id="pendingCount">0</div></div><div class="ico">◷</div></div>
+    <div class="card stat"><div><div class="label">Hourly reports today</div><div class="num" id="reportCount">0</div></div><div class="ico">▤</div></div>
+  </div>
+  <div class="tabs" style="margin-top:18px">
+    <button class="tab active" onclick="showAdminTab('overview',this)">Overview</button>
+    <button class="tab" onclick="showAdminTab('approvals',this)">Attendance approvals</button>
+    <button class="tab" onclick="showAdminTab('reports',this)">Hourly reports</button>
+    <button class="tab" onclick="showAdminTab('guards',this)">Guards & sites</button>
+  </div>
+  <section id="adminOverview">
+    <div class="layout">
+      <div class="card"><div class="sectionhead"><h2>Recent attendance</h2><span class="small muted">Latest submissions</span></div><div id="recentAttendance" class="tablewrap"></div></div>
+      <div class="card"><h2>Site monitoring</h2><div class="mapbox"><span class="pin">📍</span><span class="mapnote">Main Gate · Demo site</span></div><div class="checkrow"><span>Assigned site</span><b>Main Gate</b></div><div class="checkrow"><span>Geofence radius</span><b>200 metres</b></div><div class="checkrow"><span>Live location</span><span class="status present">Demo mode</span></div><p class="small muted">Live guard locations require GPS permission and a connected backend.</p></div>
+    </div>
+  </section>
+  <section id="adminApprovals" class="card hidden"><div class="sectionhead"><h2>Attendance approval queue</h2><span class="small muted">Review guard check-ins</span></div><div id="approvalTable" class="tablewrap"></div></section>
+  <section id="adminReports" class="card hidden"><div class="sectionhead"><h2>Hourly duty reports</h2><button class="btn secondary" onclick="exportReports()">Export CSV</button></div><div id="reportsTable" class="tablewrap"></div></section>
+  <section id="adminGuards" class="layout hidden">
+    <div class="card"><h2>Guard directory</h2><div class="checkrow"><span><b>Ramesh Kumar</b><br><span class="small muted">G-1001 · Main Gate</span></span><span class="status present">Active</span></div><div class="checkrow"><span><b>Demo guard account</b><br><span class="small muted">Use G-1001 to test guard panel</span></span><span class="status">Enabled</span></div></div>
+    <div class="card"><h2>Site configuration</h2><div class="field"><label>SITE NAME</label><input id="siteName" value="Main Gate"></div><div class="field"><label>GEOFENCE RADIUS (METRES)</label><input id="radius" type="number" value="200" min="30" max="5000"></div><button class="btn" onclick="saveSite()">Save site settings</button><p class="small muted">Demo settings are stored on this device.</p></div>
+  </section>
+</main>
+
+<main id="guardView" class="wrap hidden">
+  <div class="hero"><div><div class="eyebrow">Guard workspace</div><h1>Duty dashboard</h1><p class="sub">Your shift, attendance and hourly activity.</p></div><span class="pill">● On duty portal</span></div>
+  <div class="guardhero"><h2>Good day, Ramesh Kumar 👋</h2><p>Guard ID: G-1001 · Assigned location: <span id="guardSite">Main Gate</span></p></div>
+  <div class="grid">
+    <div class="card stat"><div><div class="label">Today's attendance</div><div class="num" id="guardStatus" style="font-size:20px">Not marked</div></div><div class="ico">✓</div></div>
+    <div class="card stat"><div><div class="label">Approval status</div><div class="num" id="guardApproval" style="font-size:20px">—</div></div><div class="ico">◷</div></div>
+    <div class="card stat"><div><div class="label">Reports submitted</div><div class="num" id="guardReportCount">0</div></div><div class="ico">▤</div></div>
+    <div class="card stat"><div><div class="label">Current shift</div><div class="num" style="font-size:20px">Day</div></div><div class="ico">☀</div></div>
+  </div>
+  <div class="layout">
+    <div class="card"><h2>Mark attendance</h2><p class="small muted">GPS location and a live photo are requested when you check in.</p><div class="mapbox"><span class="pin">📍</span><span class="mapnote" id="geoLabel">Location not checked</span></div><div class="actions" style="margin:12px 0"><button class="btn secondary" onclick="checkLocation()">Check GPS location</button><span id="geoStatus" class="small muted">Not verified</span></div><div class="field"><label>LIVE PHOTO CAPTURE</label><input id="livePhoto" type="file" accept="image/*" capture="user" onchange="previewPhoto(event)"><img id="photoPreview" class="photo hidden" alt="Attendance photo preview"></div><div class="field"><label>ATTENDANCE TYPE</label><select id="attendanceType"><option>Check-in</option><option>Check-out</option></select></div><button class="btn success" style="width:100%" onclick="submitAttendance()">Submit attendance for approval</button><div class="notice">Attendance is saved as pending until an administrator approves it. Geofence validation is a browser demo and must be enforced server-side in production.</div></div>
+    <div class="card"><h2>Hourly duty report</h2><p class="small muted">Submit a short update about your current patrol or facility activity.</p><div class="field"><label>REPORT CATEGORY</label><select id="reportCategory"><option>Routine patrol</option><option>Visitor management</option><option>Incident / observation</option><option>Facility inspection</option><option>Handover</option></select></div><div class="field"><label>HOURLY UPDATE</label><textarea id="reportText" placeholder="Describe your activity, area checked and observations..."></textarea></div><div class="field"><label>ATTACH PHOTO (OPTIONAL)</label><input id="reportPhoto" type="file" accept="image/*" capture="environment"></div><button class="btn" style="width:100%" onclick="submitReport()">Submit hourly report</button><div id="guardRecentReports" class="small muted" style="margin-top:14px"></div></div>
+  </div>
+  <div class="card" style="margin-top:15px"><h2>My attendance history</h2><div id="guardHistory" class="tablewrap"></div></div>
+</main>
+<div class="foot">Attendance · Secure • Smart • Accountable</div>
+</div>
+<div id="toast" class="toast hidden"></div>
 <script>
-let D={admin:null,guards:[],posts:[],att:[],reports:[]},me=null,role='Admin',view='splash',tab=0,photo='';
-try{D=JSON.parse(localStorage.scfs)||D}catch(e){}
-const save=()=>{try{localStorage.scfs=JSON.stringify(D)}catch(e){toast('Storage full or blocked: data not saved')}};
-const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.x);t.x=setTimeout(()=>t.style.display='none',3500)}
-const go=x=>{view=x;photo='';render()};
-const day=t=>new Date(t).toDateString(),time=t=>t?new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'--';
-const guard=id=>D.guards.find(g=>g.id===id)||{},post=n=>D.posts.find(p=>p.name===n);
-const btn=(t,f,c='')=>`<button class="btn ${c}" onclick="${f}">${t}</button>`;
-const inp=(id,p,t='text')=>`<input id="${id}" type="${t}" placeholder="${p}" aria-label="${p}">`;
-const top=(t,back='home')=>`<header><button aria-label="Back" onclick="go('${back}')">‹</button>${t}<span></span></header>`;
-const shield='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8 12l3 3 5-6"/></svg>';
-function login(){
- if(role==='Admin'){
-  if(!D.admin){if(!v('u')||v('p').length<4)return toast('Enter email and a password of 4+ characters');D.admin={u:v('u'),p:v('p')};save()}
-  else if(v('u')!==D.admin.u||v('p')!==D.admin.p)return toast('Wrong email or password');
-  me='admin'
- }else{
-  const g=D.guards.find(g=>g.id===v('u')&&g.p===v('p'));
-  if(!g)return toast('Wrong ID or password');
-  if(!g.ok)return toast('Waiting for admin approval');
-  me=g.id}
- go('home')}
-function register(){
- if(!v('rn')||!v('ri')||v('rp').length<4||!v('rs'))return toast('Fill all fields (password 4+ characters)');
- if(guard(v('ri')).id)return toast('This ID already exists');
- D.guards.push({name:v('rn'),id:v('ri'),p:v('rp'),post:v('rs'),ok:false});save();go('login');toast('Sent to admin for approval')}
-function addPost(){
- if(!v('pn'))return toast('Enter post name');
- if(post(v('pn')))return toast('Post already exists');
- D.posts.push({name:v('pn'),r:200,on:true});save();render()}
-const gps=f=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>f(p.coords),()=>toast('Allow location access and try again'),{enableHighAccuracy:true}):toast('Location not supported');
-function setFence(i){const r=+v('r'+i),on=$('on'+i).checked;gps(c=>{Object.assign(D.posts[i],{lat:c.latitude,lng:c.longitude,r,on});save();toast('Geofence saved')})}
-function snap(e){const f=e.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=480/Math.max(im.width,im.height);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.6);$('pv').src=photo};im.src=URL.createObjectURL(f)}
-const dist=(a,b,c,d)=>{const R=Math.PI/180,x=Math.sin((c-a)*R/2)**2+Math.cos(a*R)*Math.cos(c*R)*Math.sin((d-b)*R/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
-const current=()=>D.att.filter(a=>a.id===me&&a.s!=='out'&&a.s!=='rejected').pop();
-function mark(){
- if(!photo)return toast('Take a live photo first');
- const g=guard(me),p=post(g.post),pic=photo;
- gps(c=>{
-  if(p&&p.on){if(p.lat==null)return toast('Admin has not set this post’s geofence');if(dist(c.latitude,c.longitude,p.lat,p.lng)>p.r)return toast('You are outside the post area')}
-  const a=current();
-  if(!a)D.att.push({k:Date.now(),id:me,post:g.post,in:Date.now(),s:'pendingIn',pic});
-  else if(a.s==='in')Object.assign(a,{out:Date.now(),s:'pendingOut',pic});
-  else return;
-  save();photo='';render();toast('Sent for supervisor approval')})}
-function decide(k,ok){const a=D.att.find(a=>a.k===k);if(a.s==='pendingIn')a.s=ok?'in':'rejected';else if(ok)a.s='out';else{a.s='in';delete a.out}save();render()}
-function report(){if(!photo||!v('note'))return toast('Add a photo and a short report');D.reports.push({id:me,t:Date.now(),note:v('note'),pic:photo});save();photo='';render();toast('Report sent')}
-function exportCSV(){const q=s=>'"'+String(s??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';const rows=[['Name','ID','Post','Date','In','Out','Status'],...D.att.map(a=>[guard(a.id).name,a.id,a.post,day(a.in),time(a.in),a.out?time(a.out):'',a.s])];const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join()).join('\n')],{type:'text/csv'}));l.download='attendance.csv';l.click()}
-const camera=()=>`<img id="pv" class="big" alt="Live photo preview" ${photo?`src="${photo}"`:''}><input type="file" accept="image/*" capture="user" onchange="snap(this)" aria-label="Take live photo">`;
-function render(){
- const A=$('app'),today=D.att.filter(a=>day(a.in)===day(Date.now())&&a.s!=='rejected'),pend=D.att.filter(a=>a.s.startsWith('pending'));
- const present=new Set(today.filter(a=>a.s!=='pendingIn').map(a=>a.id)).size,duty=D.att.filter(a=>a.s==='in'||a.s==='pendingOut').length;
- let h='';
- if(view==='splash')h=`<div class="hero">${shield}<h1>Speedy CFS</h1><p>Security Guard &amp; Facility Management</p><br><p>Secure your premises, manage your team</p></div>`;
- else if(view==='login')h=`<main><h2 style="color:var(--b)">${shield}</h2><div class="tabs">${['Admin','Guard','Security'].map(r=>`<button class="${r===role?'on':''}" onclick="role='${r}';render()">${r}</button>`).join('')}</div><h2>${role} Login</h2>${inp('u',role==='Admin'?'Enter email or username':'Enter guard ID')}${inp('p','Enter password','password')}${btn('Login','login()')}${role==='Admin'?(D.admin?'':'<small>First login creates the admin account.</small>'):`<button class="link" onclick="go('reg')">New guard? Register</button>`}</main>`;
- else if(view==='reg')h=top('Guard Registration','login')+`<main>${inp('rn','Full name')}${inp('ri','Guard ID, e.g. SG-1024')}${inp('rp','Create password','password')}<select id="rs" aria-label="Post"><option value="">Select post</option>${D.posts.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select>${btn('Register','register()')}${D.posts.length?'':'<small>Admin must add a post first.</small>'}</main>`;
- else if(me!=='admin'){const g=guard(me),a=current(),wait=a&&a.s.startsWith('pending');
-  h=`<header>Attendance<button aria-label="Logout" onclick="me=null;go('login')">⎋</button></header><main><div class="card"><b>${esc(g.name)}</b><small>Guard ID: ${esc(g.id)} · ${esc(g.post)}</small><small>In ${time(a&&a.in)} · Out ${time(a&&a.out)}</small></div>${wait?'<div class="card">Waiting for supervisor approval. Stay at your post.</div>'+btn('Refresh','location.hash=Date.now();render()'):camera()+btn(a?'Check out':'Mark attendance','mark()',a?'r':'g')}${a&&a.s==='in'?`<h3>Hourly report</h3>${inp('note','What is happening at your post?')}${btn('Send report with this photo','report()')}`:''}</main>`}
- else if(view==='home'){h=`<header><button aria-label="Menu" onclick="go('menu')">☰</button>Admin Panel<span></span></header><main><div class="grid">${[['Total Guards',D.guards.filter(g=>g.ok).length,'#dbeafe'],['Present Today',present,'#d7f5e3'],['On Duty Now',duty,'#ffe8d1'],['Pending Approval',pend.length,'#ece0fb']].map(s=>`<div class="stat" style="background:${s[2]}">${s[0]}<b>${s[1]}</b></div>`).join('')}</div><h3>Live attendance map (preview)</h3><div class="map"><i></i></div><h3>Recent activity</h3>${D.att.slice(-4).reverse().map(a=>`<div class="card row"><img src="${a.pic}" alt=""><div><b>${esc(guard(a.id).name)}</b><small>${a.out?'Check-out '+time(a.out):'Check-in '+time(a.in)}</small></div></div>`).join('')||'<small>No check-ins yet.</small>'}</main>`}
- else if(view==='menu')h=top('Admin Features')+`<main class="menu"><div class="card"><b>Admin</b><small>${esc(D.admin.u)}</small></div>${[['Dashboard','home'],['Manage Guards','guards'],['Manage Facilities','posts'],['Attendance Approval','appr'],['Hourly Reports','rep'],['Geo-Fencing','fence']].map(m=>`<button onclick="go('${m[1]}')">${m[0]}</button>`).join('')}<button onclick="me=null;go('login')">Logout</button></main>`;
- else if(view==='guards')h=top('Manage Guards')+`<main>${D.guards.map((g,i)=>`<div class="card"><b>${esc(g.name)}</b><small>${esc(g.id)} · ${esc(g.post)}</small>${g.ok?'<small>Approved</small>':btn('Approve',`D.guards[${i}].ok=true;save();render()`,'g')}</div>`).join('')||'<small>No guards yet. They register from the Guard login.</small>'}</main>`;
- else if(view==='posts')h=top('Manage Facilities')+`<main>${inp('pn','New post, e.g. Main Gate')}${btn('Add post','addPost()')}${D.posts.map(p=>`<div class="card">${esc(p.name)}</div>`).join('')}</main>`;
- else if(view==='fence')h=top('Geo-Fencing')+`<main><div class="map"><i></i></div>${D.posts.map((p,i)=>`<div class="card"><b>${esc(p.name)}</b><small>${p.lat==null?'Location not set':'Location set'}</small><label><input type="checkbox" id="on${i}" style="width:auto" ${p.on?'checked':''}> Enable geo-fencing</label><label>Radius (meters)<input id="r${i}" type="number" min="20" value="${p.r}"></label>${btn('Save at my current location',`setFence(${i})`)}</div>`).join('')||'<small>Add a post in Manage Facilities first.</small>'}</main>`;
- else if(view==='appr'){const list=tab?D.att.filter(a=>a.s==='in'||a.s==='out'):pend;h=top('Attendance Approval')+`<main><div class="tabs"><button class="${tab?'':'on'}" onclick="tab=0;render()">Pending (${pend.length})</button><button class="${tab?'on':''}" onclick="tab=1;render()">Approved</button></div>${list.map(a=>`<div class="card row"><img src="${a.pic}" alt="Guard photo"><div style="flex:1"><b>${esc(guard(a.id).name)}</b><small>${a.s==='pendingOut'?'Out '+time(a.out):'In '+time(a.in)} · ${esc(a.post)}</small>${tab?'':`<div class="row">${btn('Approve',`decide(${a.k},1)`,'g')}${btn('Reject',`decide(${a.k},0)`,'r')}</div>`}</div></div>`).join('')||'<small>Nothing here.</small>'}</main>`}
- else if(view==='rep'){const n=[8,9,10,11,12,13].map(x=>[x,today.filter(a=>new Date(a.in).getHours()===x).length]),max=Math.max(1,...n.map(x=>x[1]));h=top('Hourly Report')+`<main><h3>Check-ins today</h3><div class="card"><div class="bars">${n.map(x=>`<div style="height:${x[1]/max*100}%">${x[1]||''}<span>${x[0]}:00</span></div>`).join('')}</div><br></div><div class="card">Present: <b>${present}</b><br>Absent: <b>${Math.max(0,D.guards.filter(g=>g.ok).length-present)}</b><br>On duty: <b>${duty}</b></div>${btn('Export report','exportCSV()')}${D.reports.slice().reverse().map(r=>`<div class="card row"><img src="${r.pic}" alt=""><div><b>${esc(guard(r.id).name)}</b><small>${time(r.t)} · ${esc(r.note)}</small></div></div>`).join('')}</main>`}
- A.innerHTML=h}
-setInterval(()=>{if(me&&me!=='admin'&&current()?.s==='in')toast('Reminder: send your hourly photo report')},3600000);
-render();setTimeout(()=>go('login'),1800);
-</script></body></html>
+const KEY='sentinel_demo_v1';let role='admin',currentUser=null,geoVerified=false,coords=null,photoData='';
+const defaults={attendance:[],reports:[],site:{name:'Main Gate',radius:200}};
+function data(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return {...defaults}}}
+function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
+function today(){return new Date().toLocaleDateString()}
+function timeNow(){return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+function stamp(){return new Date().toISOString()}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),3000)}
+function chooseRole(r){role=r;document.getElementById('adminRole').classList.toggle('active',r==='admin');document.getElementById('guardRole').classList.toggle('active',r==='guard');document.getElementById('identityLabel').textContent=r==='admin'?'ADMIN ID':'GUARD ID';document.getElementById('identity').placeholder=r==='admin'?'Admin ID':'G-1001'}
+function login(){let id=document.getElementById('identity').value.trim(),pw=document.getElementById('password').value;if(role==='admin'&&id==='73188'&&pw==='Raaz@7229'||role==='guard'&&id.toUpperCase()==='G-1001'&&pw==='guard123'){currentUser=role==='admin'?'Subhajit Nath':'Ramesh Kumar';document.getElementById('loginView').classList.add('hidden');document.getElementById(role+'View').classList.remove('hidden');document.getElementById('logoutBtn').classList.remove('hidden');document.getElementById('userLabel').textContent=currentUser;role==='admin'?refreshAdmin():refreshGuard();}else toast('Invalid demo login credentials.')}
+function logout(){currentUser=null;['adminView','guardView'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById('loginView').classList.remove('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('userLabel').textContent='Secure operations';document.getElementById('password').value=''}
+function showAdminTab(tab,btn){document.querySelectorAll('#adminView .tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');['overview','approvals','reports','guards'].forEach(x=>document.getElementById('admin'+x[0].toUpperCase()+x.slice(1)).classList.toggle('hidden',x!==tab));refreshAdmin()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function status(s){return `<span class="status ${s.toLowerCase()}">${esc(s)}</span>`}
+function attendanceRows(items,admin=false){if(!items.length)return '<div class="empty">No attendance records yet.</div>';return `<table><thead><tr><th>Guard / Type</th><th>Date & time</th><th>Location</th><th>Status</th>${admin?'<th>Action</th>':''}</tr></thead><tbody>${items.slice().reverse().map(a=>`<tr><td><b>${esc(a.guard)}</b><br><span class="muted small">${esc(a.type)}</span></td><td>${esc(a.date)}<br>${esc(a.time)}</td><td>${esc(a.site)}</td><td>${status(a.status)}</td>${admin?`<td>${a.status==='Pending'?`<div class="actions"><button class="btn success" onclick="decide('${a.id}','Approved')">Approve</button><button class="btn danger" onclick="decide('${a.id}','Rejected')">Reject</button></div>`:'—'}</td>`:''}</tr>`).join('')}</tbody></table>`}
+function refreshAdmin(){let d=data(),todayRows=d.attendance.filter(a=>a.date===today());document.getElementById('totalGuards').textContent='1';document.getElementById('presentCount').textContent=todayRows.filter(a=>a.status==='Approved'&&a.type==='Check-in').length;document.getElementById('pendingCount').textContent=d.attendance.filter(a=>a.status==='Pending').length;document.getElementById('reportCount').textContent=d.reports.filter(r=>r.date===today()).length;document.getElementById('recentAttendance').innerHTML=attendanceRows(d.attendance.slice(-5));document.getElementById('approvalTable').innerHTML=attendanceRows(d.attendance.filter(a=>a.status==='Pending'),true);document.getElementById('reportsTable').innerHTML=reportRows(d.reports);document.getElementById('siteName').value=d.site.name;document.getElementById('radius').value=d.site.radius}
+function reportRows(items){if(!items.length)return '<div class="empty">No hourly reports submitted yet.</div>';return `<table><thead><tr><th>Guard</th><th>Time</th><th>Category</th><th>Update</th><th>Photo</th></tr></thead><tbody>${items.slice().reverse().map(r=>`<tr><td>${esc(r.guard)}</td><td>${esc(r.date)}<br>${esc(r.time)}</td><td>${esc(r.category)}</td><td>${esc(r.text)}</td><td>${r.photo?'Attached':'—'}</td></tr>`).join('')}</tbody></table>`}
+function decide(id,s){let d=data();let a=d.attendance.find(x=>x.id===id);if(a){a.status=s;a.reviewedAt=stamp();save(d);refreshAdmin();toast('Attendance '+s.toLowerCase()+'.')}}
+function saveSite(){let d=data();d.site.name=document.getElementById('siteName').value.trim()||'Main Gate';d.site.radius=Math.max(30,Number(document.getElementById('radius').value)||200);save(d);refreshAdmin();toast('Site settings saved.')}
+function previewPhoto(e){let f=e.target.files[0];if(!f)return;if(f.size>3*1024*1024){toast('Please choose a photo under 3 MB.');e.target.value='';return}let r=new FileReader();r.onload=()=>{photoData=r.result;let im=document.getElementById('photoPreview');im.src=photoData;im.classList.remove('hidden')};r.readAsDataURL(f)}
+function checkLocation(){let label=document.getElementById('geoStatus');if(!navigator.geolocation){label.textContent='GPS unavailable';toast('This browser does not support GPS.');return}label.textContent='Checking…';navigator.geolocation.getCurrentPosition(p=>{coords={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy};geoVerified=true;label.textContent='GPS captured · ±'+Math.round(coords.accuracy)+'m';document.getElementById('geoLabel').textContent='GPS captured';toast('Location captured. Configure site coordinates for real geofence validation.')},e=>{geoVerified=false;label.textContent='Permission denied / unavailable';toast('Allow location access and try again.')},{enableHighAccuracy:true,timeout:12000})}
+function submitAttendance(){if(!photoData){toast('Please capture or select a live attendance photo.');return}if(!geoVerified){toast('Please check GPS location first.');return}let d=data();d.attendance.push({id:'a'+Date.now(),guard:'Ramesh Kumar',guardId:'G-1001',type:document.getElementById('attendanceType').value,date:today(),time:timeNow(),site:d.site.name,status:'Pending',photo:photoData,coords,createdAt:stamp()});save(d);photoData='';document.getElementById('livePhoto').value='';document.getElementById('photoPreview').classList.add('hidden');refreshGuard();toast('Attendance submitted for admin approval.')}
+function submitReport(){let txt=document.getElementById('reportText').value.trim();if(!txt){toast('Please enter your hourly update.');return}let d=data();d.reports.push({id:'r'+Date.now(),guard:'Ramesh Kumar',date:today(),time:timeNow(),category:document.getElementById('reportCategory').value,text:txt,photo:!!document.getElementById('reportPhoto').files[0]});save(d);document.getElementById('reportText').value='';document.getElementById('reportPhoto').value='';refreshGuard();toast('Hourly report submitted.')}
+function refreshGuard(){let d=data(),mine=d.attendance.filter(a=>a.guardId==='G-1001'),latest=mine[mine.length-1];document.getElementById('guardSite').textContent=d.site.name;document.getElementById('guardStatus').textContent=latest?latest.type:'Not marked';document.getElementById('guardApproval').textContent=latest?latest.status:'—';document.getElementById('guardReportCount').textContent=d.reports.filter(r=>r.guard==='Ramesh Kumar'&&r.date===today()).length;document.getElementById('guardHistory').innerHTML=attendanceRows(mine);let rs=d.reports.filter(r=>r.guard==='Ramesh Kumar').slice(-3).reverse();document.getElementById('guardRecentReports').innerHTML=rs.length?'<b>Recent updates</b><br>'+rs.map(r=>`${esc(r.time)} · ${esc(r.category)}`).join('<br>'):'No reports submitted yet.'}
+function exportReports(){let rows=data().reports;let csv=[['Guard','Date','Time','Category','Update','Photo attached'],...rows.map(r=>[r.guard,r.date,r.time,r.category,r.text,r.photo?'Yes':'No'])].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='attendance-hourly-reports.csv';a.click();URL.revokeObjectURL(a.href)}
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,30000);
+</script>
+</body></html>
