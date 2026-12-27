@@ -180,10 +180,11 @@ function adminView(){
   const back=btn('← Back',"openPage('')",'alt');
   if(page==='reps')return back+box('Hourly reports',reps||'No reports yet');
   if(page==='appr')return back+box('Pending approvals',pend+reqs||'None');
+  if(page==='posts')return back+box('Posts',field('pname','Post name')+field('lat','Latitude')+field('lng','Longitude')+field('rad','Radius in metres','number')+btn('Use my current location','useHere()','alt')+btn('Add post','addPost()')+posts);
   if(page==='duty')return back+box('Guards on duty',live||'No one on duty');
   const na=D.att.filter(a=>a.inS==='wait'||a.outS==='wait').length+D.guards.filter(g=>g.status==='pending').length;
   const nd=D.att.filter(a=>a.inS==='ok'&&a.outS!=='ok').length;
-  return btn(`✅ Approvals (${na})`,"openPage('appr')")+btn(`🛡️ Guards on duty (${nd})`,"openPage('duty')")+btn('📋 Reports',"openPage('reps')")+box('Guards',list||'No approved guards')+box('Attendance',hist||'No records')+box('Posts',field('pname','Post name')+field('lat','Latitude')+field('lng','Longitude')+field('rad','Radius in metres','number')+btn('Use my current location','useHere()','alt')+btn('Add post','addPost()')+posts);
+  return btn(`✅ Approvals (${na})`,"openPage('appr')")+btn(`🛡️ Guards on duty (${nd})`,"openPage('duty')")+btn('📋 Reports',"openPage('reps')")+btn(`📍 Posts (${D.posts.length})`,"openPage('posts')")+box('Guards',list||'No approved guards')+box('Attendance',hist||'No records');
 }
 function guardView(){
   const a=shift(),p=postOf(me),d=due();
