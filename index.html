@@ -38,11 +38,10 @@ label.check input{width:auto}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
 <script>
-// Paste your Firebase web config here
-const CFG={apiKey:'PASTE',authDomain:'PASTE',projectId:'PASTE',appId:'PASTE'};
 const app=document.getElementById('app'),$=id=>document.getElementById(id),val=id=>$(id).value.trim();
-if(CFG.apiKey==='PASTE'){app.innerHTML='<section><h2>Setup needed</h2><p>Add your Firebase config in this file.</p></section>';throw new Error('no config')}
+if(CFG.apiKey==='PASTE'){app.innerHTML='<section><h2>Setup needed</h2><p>Add your Firebase config in config.js.</p></section>';throw new Error('no config')}
 firebase.initializeApp(CFG);
 const auth=firebase.auth(),db=firebase.firestore();
 let me=null,view='login',D={guards:[],posts:[],att:[],rep:[]},pos=null,audio=null,keep=false,subs=[],sent=0;
